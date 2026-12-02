@@ -5,7 +5,7 @@ import {
   computeStatusCounts,
   formatMoney,
 } from "../../shared/lib/calc";
-import { sortPeriodsByDate } from "../../shared/lib/dates";
+import { sortGroupsByLatestPeriod, sortPeriodsByDate } from "../../shared/lib/dates";
 import { getRowsForPeriod } from "../../shared/lib/entityLookup";
 import { COUNTED_STATUSES } from "../../shared/lib/statuses";
 import { useScopedGroups } from "../navigation/useScopedGroups";
@@ -18,7 +18,12 @@ export function ReviewList() {
   const scope = useAppStore((s) => s.totalsScope);
   const allPeriods = useAppStore((s) => s.periods);
   const clientRows = useAppStore((s) => s.clientRows);
-  const { scopedGroups: groupsToShow } = useScopedGroups();
+  const { scopedGroups } = useScopedGroups();
+  // Newest-working group first, longest-idle last.
+  const groupsToShow = useMemo(
+    () => sortGroupsByLatestPeriod(scopedGroups, allPeriods),
+    [scopedGroups, allPeriods]
+  );
 
   if (groupsToShow.length === 0) {
     const emptyMessage =
