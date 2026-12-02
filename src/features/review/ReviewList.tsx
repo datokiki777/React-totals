@@ -13,19 +13,13 @@ import { useOpenClientInEdit } from "../navigation/useOpenClientInEdit";
 import { looksLikeUrl } from "../../shared/lib/url";
 import type { ClientRow, Group, Period } from "../../shared/types/domain";
 import styles from "./ReviewList.module.css";
+import { STATUS_LABEL } from "../../shared/lib/statuses";
 
 /** How long a press must be held before jumping to that client in Edit
  * mode counts as intentional (ms) — same threshold as the group
  * switcher's own long-press menu. A plain tap here only ever expands/
  * collapses the period card (native <details>), never navigates. */
 const CLIENT_LONG_PRESS_MS = 500;
-
-const STATUS_LABEL: Record<string, string> = {
-  done: "Done",
-  fail: "Fail",
-  fixed: "Fixed",
-  wrong: "Wrong",
-};
 
 export function ReviewList() {
   const workspace = useAppStore((s) => s.workspace);

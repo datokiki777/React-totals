@@ -6,6 +6,7 @@ import type {
   PeriodTotals,
   StatusCounts,
 } from "../types/domain";
+import { COUNTED_STATUSES, emptyStatusCounts, isExcludedFromTotals } from "./statuses";
 import { parseMoney, clampRate } from "./money";
 import { getPeriodsForGroup } from "./entityLookup";
 import {
@@ -45,7 +46,7 @@ export function computePeriodTotals(
   let unpaid = 0;
 
   for (const row of periodRows) {
-    if (row.status === "wrong") continue;
+    if (isExcludedFromTotals(row.status)) continue;
 
     const grossRaw = row.gross.trim();
     const netRaw = row.net.trim();
@@ -79,7 +80,7 @@ export function computePeriodTotals(
 function periodHasMoneyValue(period: Period, rows: ClientRow[], key: "gross" | "net"): boolean {
   return rows.some((row) => {
     if (row.periodId !== period.id) return false;
-    if (row.status === "wrong") return false;
+    if (isExcludedFromTotals(row.status)) return false;
     const raw = row[key].trim();
     if (!raw) return false;
     return Number.isFinite(parseMoney(raw));
@@ -167,12 +168,9 @@ export function computeGrandTotals(
 
 /** Faithful port of calcGroupStatusCounts()/calcStatusCountsByMode(): plain counts, not month-filtered. */
 export function computeStatusCounts(rows: ClientRow[]): StatusCounts {
-  const counts: StatusCounts = { done: 0, fail: 0, fixed: 0, wrong: 0 };
+  const counts: StatusCounts = emptyStatusCounts();
   for (const row of rows) {
-    if (row.status === "done") counts.done++;
-    else if (row.status === "fail") counts.fail++;
-    else if (row.status === "fixed") counts.fixed++;
-    else if (row.status === "wrong") counts.wrong++;
+    if (row.status !== "none") counts[row.status]++;
   }
   return counts;
 }
@@ -180,7 +178,7 @@ export function computeStatusCounts(rows: ClientRow[]): StatusCounts {
 /** Faithful port of getMarkedClientsCount(): any row with a non-"none" status. */
 export function computeMarkedClientsCount(rows: ClientRow[]): number {
   const c = computeStatusCounts(rows);
-  return c.done + c.fail + c.fixed + c.wrong;
+  return COUNTED_STATUSES.reduce((sum, s) => sum + c[s], 0);
 }
 
 /**

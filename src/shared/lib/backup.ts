@@ -1,4 +1,5 @@
 import type { ClientRow, DoneStatus, Group, Period } from "../types/domain";
+import { ALL_STATUSES } from "./statuses";
 
 export const BACKUP_VERSION = 1 as const;
 
@@ -30,7 +31,7 @@ export type ValidationResult =
   | { ok: true; data: BackupPayload }
   | { ok: false; error: string };
 
-const DONE_STATUSES: DoneStatus[] = ["none", "done", "fail", "fixed", "wrong"];
+const DONE_STATUSES: DoneStatus[] = ALL_STATUSES;
 
 function isString(v: unknown): v is string {
   return typeof v === "string";
