@@ -11,7 +11,7 @@ import {
   getDurationMonthsDays,
   getPeriodsDateRange,
 } from "../../shared/lib/dates";
-import type { Group } from "../../shared/types/domain";
+import { useScopedGroups } from "../navigation/useScopedGroups";
 
 /**
  * All the derived data behind the Overview card: which groups/periods/rows
@@ -23,28 +23,14 @@ import type { Group } from "../../shared/types/domain";
 export function useOverviewData() {
   const workspace = useAppStore((s) => s.workspace);
   const activeGroupId = useAppStore((s) => s.activeGroupId);
-  const allGroups = useAppStore((s) => s.groups);
   const allPeriods = useAppStore((s) => s.periods);
   const clientRows = useAppStore((s) => s.clientRows);
   const scope = useAppStore((s) => s.totalsScope);
   const setScope = useAppStore((s) => s.setTotalsScope);
 
-
   const [monthIndex, setMonthIndex] = useState<number | null>(null);
 
-  // Groups visible in the current workspace tab (Active / Archive).
-  const workspaceGroups = useMemo(
-    () => allGroups.filter((g) => (workspace === "archive" ? g.archived : !g.archived)),
-    [allGroups, workspace]
-  );
-
-  // Groups this Overview actually reports on: just the active one ("Current"),
-  // or every group in this workspace tab ("All") — matches getGroupsByMode().
-  const scopedGroups: Group[] = useMemo(() => {
-    if (scope === "all") return workspaceGroups;
-    const current = workspaceGroups.find((g) => g.id === activeGroupId);
-    return current ? [current] : [];
-  }, [scope, workspaceGroups, activeGroupId]);
+  const { scopedGroups } = useScopedGroups();
 
   const scopedGroupIds = useMemo(() => new Set(scopedGroups.map((g) => g.id)), [scopedGroups]);
 
