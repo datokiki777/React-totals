@@ -5,6 +5,7 @@ import { RestoreSourcePicker } from "./RestoreSourcePicker";
 import { DataBackupPanel } from "../features/backup/DataBackupPanel";
 import { signInWithEmail, signOutOfCloud } from "./auth";
 import styles from "../features/settings/SettingsPanel.module.css";
+import { useBackToClose } from "../shared/hooks/useBackToClose";
 
 const STATUS_LABEL: Record<string, string> = {
   idle: "Not synced yet",
@@ -124,6 +125,8 @@ export function CloudSyncSettings() {
   const [message, setMessage] = useState<string | null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [dataPanelOpen, setDataPanelOpen] = useState(false);
+  useBackToClose(pickerOpen, () => setPickerOpen(false));
+  useBackToClose(dataPanelOpen, () => setDataPanelOpen(false));
 
   async function handleSave() {
     setBusy(true);
