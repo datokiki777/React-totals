@@ -107,7 +107,7 @@ export function ReviewSearch() {
         <input
           className={query ? styles.searchInput : `${styles.searchInput} ${styles.withIcon}`}
           type="text"
-          placeholder="Search client, address, note or worker…"
+          placeholder="Search client, address, note, worker or date…"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={handleKeyDown}
@@ -162,6 +162,11 @@ export function ReviewSearch() {
                 <span>
                   <b>Period:</b> {item.from} → {item.to}
                 </span>
+                {item.visit && (
+                  <span>
+                    <b>Visit:</b> {item.visit}
+                  </span>
+                )}
                 <span>
                   <b>City:</b>{" "}
                   {looksLikeUrl(item.city) ? (
