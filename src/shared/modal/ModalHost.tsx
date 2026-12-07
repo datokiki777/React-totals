@@ -70,9 +70,11 @@ export function ModalHost() {
           />
         )}
         <div className={styles.actions}>
-          <button type="button" className={styles.cancelBtn} onClick={handleCancel}>
-            {request.cancelLabel}
-          </button>
+          {!(request.kind === "confirm" && request.hideCancel) && (
+            <button type="button" className={styles.cancelBtn} onClick={handleCancel}>
+              {request.cancelLabel}
+            </button>
+          )}
           <button
             type="button"
             ref={confirmBtnRef}

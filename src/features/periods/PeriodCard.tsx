@@ -1,8 +1,13 @@
 import { useEffect, useMemo, useState } from "react";
 import { useAppStore } from "../../app/store";
 import { computePeriodTotals, formatMoney } from "../../shared/lib/calc";
-import { formatPeriodDate, dateRangesOverlap, isPeriodCurrentToday } from "../../shared/lib/dates";
-import { confirmDialog } from "../../shared/modal/modalStore";
+import {
+  formatPeriodDate,
+  dateRangesOverlap,
+  isPeriodCurrentToday,
+  getPeriodWeekMismatch,
+} from "../../shared/lib/dates";
+import { confirmDialog, noticeDialog } from "../../shared/modal/modalStore";
 import { getPeriodById, getGroupById, getRowsForPeriod } from "../../shared/lib/entityLookup";
 import { ClientRowItem } from "../clients/ClientRowItem";
 import styles from "./PeriodCard.module.css";
@@ -82,6 +87,20 @@ export function PeriodCard({ periodId }: { periodId: string }) {
     }
 
     updatePeriod(period.id, { [field]: nextValue });
+
+    // Informational only (the change is already saved): a period should span
+    // whole weeks, so say so when it does not. Shown once per change that
+    // lands on an odd span, and it stays until OK is tapped.
+    const mismatch = getPeriodWeekMismatch(nextFrom, nextTo);
+    const before = getPeriodWeekMismatch(period.fromDate, period.toDate);
+    if (mismatch && mismatch.days !== before?.days) {
+      await noticeDialog(
+        `⚠️ This period is ${mismatch.days} days — not a whole number of weeks.\n\n` +
+          `Weeks are counted by rounding up, so it counts as ${mismatch.weeks} week${mismatch.weeks === 1 ? "" : "s"}. ` +
+          "If that is not what you meant, check the From / To dates.",
+        { okLabel: "OK, got it" }
+      );
+    }
   }
 
   return (

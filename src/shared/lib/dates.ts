@@ -270,6 +270,26 @@ export function getAllMonthKeys(periods: Period[]): string[] {
   return [...keys].sort();
 }
 
+/**
+ * A period is meant to run a whole number of weeks (04/11 → 11/11 is 1,
+ * 11/11 → 25/11 is 2). Returns how many days the range spans and how many
+ * weeks that counts as (rounded up, like the paid-weeks logic) when the
+ * span is NOT a whole number of weeks — null when both dates are set and
+ * it is whole, or when it cannot be judged (a date missing/invalid, or the
+ * end not after the start).
+ */
+export function getPeriodWeekMismatch(
+  fromDate: string | null,
+  toDate: string | null
+): { days: number; weeks: number } | null {
+  const from = parseDateOnly(fromDate);
+  const to = parseDateOnly(toDate);
+  if (!from || !to) return null;
+  const days = calendarDayNumber(to) - calendarDayNumber(from);
+  if (days <= 0 || days % 7 === 0) return null;
+  return { days, weeks: Math.ceil(days / 7) };
+}
+
 export function weeksBetweenRounded(from: Date, to: Date): number {
   if (!(from instanceof Date) || !(to instanceof Date) || from > to) return 0;
   const elapsedDays = calendarDayNumber(to) - calendarDayNumber(from);

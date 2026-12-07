@@ -113,3 +113,63 @@ describe("client days vs. period dates", () => {
     expect(useAppStore.getState().clientRows[0].visitDays).toBe(3); // not reset to 1
   });
 });
+
+describe("period not a whole number of weeks", () => {
+  beforeEach(async () => {
+    await resetAppForTest();
+  });
+
+  afterEach(() => {
+    cleanup();
+    vi.restoreAllMocks();
+  });
+
+  async function newPeriod(user: ReturnType<typeof userEvent.setup>) {
+    mockModalPrompt("Weeks Group");
+    render(<App />);
+    await screen.findByText("Select group");
+    await openGroupMenu();
+    await user.click(screen.getByRole("button", { name: "+ Group" }));
+    await user.click(screen.getByRole("button", { name: "+ New period" }));
+    await expandFirstPeriod(user);
+  }
+
+  it("a whole-week span shows no notice", async () => {
+    const user = userEvent.setup();
+    await newPeriod(user);
+    fireEvent.change(screen.getByLabelText("From"), { target: { value: "2026-11-04" } });
+    fireEvent.change(screen.getByLabelText("To"), { target: { value: "2026-11-18" } }); // 14 days
+    await new Promise((r) => setTimeout(r, 30));
+    expect(screen.queryByText(/not a whole number of weeks/)).toBeNull();
+  });
+
+  it("an odd span shows a notice that has no Cancel and stays until OK is tapped", async () => {
+    const user = userEvent.setup();
+    await newPeriod(user);
+    fireEvent.change(screen.getByLabelText("From"), { target: { value: "2026-11-04" } });
+    fireEvent.change(screen.getByLabelText("To"), { target: { value: "2026-11-14" } }); // 10 days
+
+    expect(await screen.findByText(/This period is 10 days/)).toBeInTheDocument();
+    expect(screen.getByText(/counts as 2 weeks/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Cancel" })).toBeNull();
+
+    // The change itself is already saved.
+    expect(useAppStore.getState().periods[0].toDate).toBe("2026-11-14");
+
+    // Not dismissed by pressing Escape-less outside taps — only OK closes it.
+    await user.click(screen.getByRole("button", { name: "OK, got it" }));
+    await waitFor(() => expect(screen.queryByText(/This period is 10 days/)).toBeNull());
+  });
+
+  it("does not repeat for a change that leaves the same odd span", async () => {
+    const user = userEvent.setup();
+    await newPeriod(user);
+    fireEvent.change(screen.getByLabelText("From"), { target: { value: "2026-11-04" } });
+    fireEvent.change(screen.getByLabelText("To"), { target: { value: "2026-11-14" } });
+    await user.click(await screen.findByRole("button", { name: "OK, got it" }));
+    resetModalOpenCount();
+    fireEvent.change(screen.getByLabelText("To"), { target: { value: "2026-11-14" } });
+    await new Promise((r) => setTimeout(r, 30));
+    expect(getModalOpenCount()).toBe(0);
+  });
+});

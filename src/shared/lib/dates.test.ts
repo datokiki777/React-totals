@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import {
+  getPeriodWeekMismatch,
   sortGroupsByLatestPeriod,
   parseDateOnly,
   daysBetweenInclusive,
@@ -331,5 +332,26 @@ describe("sortGroupsByLatestPeriod", () => {
     const copy = [...groups];
     sortGroupsByLatestPeriod(groups, []);
     expect(groups).toEqual(copy);
+  });
+});
+
+describe("getPeriodWeekMismatch", () => {
+  it("is null for whole-week spans (any weekday: Wed→Wed, Tue→Tue)", () => {
+    expect(getPeriodWeekMismatch("2026-11-04", "2026-11-11")).toBeNull(); // 7 days
+    expect(getPeriodWeekMismatch("2026-11-11", "2026-11-25")).toBeNull(); // 14
+    expect(getPeriodWeekMismatch("2027-01-05", "2027-01-26")).toBeNull(); // Tue→Tue, 21
+  });
+
+  it("reports days and weeks (rounded up) when not whole weeks", () => {
+    expect(getPeriodWeekMismatch("2026-11-04", "2026-11-14")).toEqual({ days: 10, weeks: 2 });
+    expect(getPeriodWeekMismatch("2026-11-04", "2026-11-05")).toEqual({ days: 1, weeks: 1 });
+    expect(getPeriodWeekMismatch("2026-11-04", "2026-11-26")).toEqual({ days: 22, weeks: 4 });
+  });
+
+  it("cannot judge a missing date, an invalid range or a zero-length one", () => {
+    expect(getPeriodWeekMismatch(null, "2026-11-11")).toBeNull();
+    expect(getPeriodWeekMismatch("2026-11-04", null)).toBeNull();
+    expect(getPeriodWeekMismatch("2026-11-11", "2026-11-04")).toBeNull();
+    expect(getPeriodWeekMismatch("2026-11-04", "2026-11-04")).toBeNull();
   });
 });

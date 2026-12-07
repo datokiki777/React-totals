@@ -7,6 +7,8 @@ export type ModalRequest =
       confirmLabel: string;
       cancelLabel: string;
       danger: boolean;
+      /** Notice-only modal: a single OK button, stays until tapped. */
+      hideCancel?: boolean;
       resolve: (ok: boolean) => void;
     }
   | {
@@ -47,6 +49,25 @@ export function confirmDialog(
       cancelLabel: opts?.cancelLabel ?? "Cancel",
       danger: opts?.danger ?? false,
       resolve,
+    });
+  });
+}
+
+/**
+ * A notice with a single OK button. It stays on screen until the person
+ * taps OK (it is not dismissed by tapping outside), so a warning cannot be
+ * missed. Resolves once acknowledged.
+ */
+export function noticeDialog(message: string, opts?: { okLabel?: string }): Promise<void> {
+  return new Promise((resolve) => {
+    useModalStore.getState().open({
+      kind: "confirm",
+      message,
+      confirmLabel: opts?.okLabel ?? "OK",
+      cancelLabel: "",
+      danger: false,
+      hideCancel: true,
+      resolve: () => resolve(),
     });
   });
 }
