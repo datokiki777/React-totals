@@ -124,7 +124,7 @@ export function ReviewPeriodCard({
           >
             <div className={styles.clientMain}>
               <div className={styles.clientNameRow}>
-                <span className={styles.clientName}>{row.customer.trim() || "Client"}</span>
+                <span className={styles.clientName}>{row.customer.trim() || t("common.client")}</span>
                 {row.status !== "none" && (
                   <span className={styles[`status_${row.status}`]}>{STATUS_LABEL[row.status]}</span>
                 )}
