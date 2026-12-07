@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { FixedLabel } from "./i18n/FixedLabel";
 import { useAppStore } from "./app/store";
 import { GroupSwitcher } from "./features/groups/GroupSwitcher";
 import { PeriodList } from "./features/periods/PeriodList";
@@ -220,7 +221,7 @@ function App() {
               role="tab"
               aria-selected={mode === "edit"}
             >
-              {t("app.mode.edit")}
+              <FixedLabel k="app.mode.edit" />
             </button>
             <button
               className={mode === "review" ? styles.tabActive : styles.tab}
@@ -228,7 +229,7 @@ function App() {
               role="tab"
               aria-selected={mode === "review"}
             >
-              {t("app.mode.review")}
+              <FixedLabel k="app.mode.review" />
             </button>
           </div>
           <div className={styles.groupSwitcherSlot}>
