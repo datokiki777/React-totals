@@ -283,6 +283,18 @@ export const en = {
   "backup.importJson": "♻️ Import JSON",
   "backup.exportExcel": "📊 Export Excel",
   "backup.exportPdf": "📄 Export PDF",
+  "common.yes": "Yes",
+  "error.unknownLoad": "Unknown error while loading local data.",
+  "group.defaultName": "New group",
+  "month.noData": "No data",
+  "backup.err.notObject": "File is not a valid JSON object.",
+  "backup.err.arrays": "Invalid backup format — 'groups', 'periods', and 'clientRows' arrays are required.",
+  "cloud.err.syncFailed": "Cloud sync failed",
+  "cloud.err.saveFailed": "Save failed",
+  "cloud.err.loadFailed": "Load failed",
+  "cloud.err.restoreFailed": "Restore failed",
+  "cloud.err.noBackup": "No cloud backup found yet.",
+  "cloud.err.backupMissing": "That backup could not be found.",
 } as const;
 
 export type MessageKey = keyof typeof en;

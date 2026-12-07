@@ -3,6 +3,7 @@ import { buildCloudSnapshot } from "./cloudSnapshot";
 import { getFirestoreCloudBackend, type CloudBackend, type HistoryEntry } from "./cloudBackend";
 import { determineAndPerformCloudSync, applyCloudSyncChoice } from "./cloudSyncEngine";
 import { subscribeToAuthState } from "./auth";
+import { t } from "../i18n";
 
 const AUTO_SYNC_DEBOUNCE_MS = 8000;
 
@@ -81,7 +82,7 @@ async function runSyncNow(): Promise<void> {
     console.error("Cloud sync failed:", error);
     useAppStore
       .getState()
-      .setCloudStatus("error", error instanceof Error ? error.message : "Cloud sync failed");
+      .setCloudStatus("error", error instanceof Error ? error.message : t("cloud.err.syncFailed"));
   }
 }
 
@@ -149,7 +150,7 @@ export async function manualCloudSave(): Promise<void> {
   } catch (error) {
     useAppStore
       .getState()
-      .setCloudStatus("error", error instanceof Error ? error.message : "Save failed");
+      .setCloudStatus("error", error instanceof Error ? error.message : t("cloud.err.saveFailed"));
     throw error;
   }
 }
@@ -161,7 +162,7 @@ export async function manualCloudLoad(): Promise<void> {
     const cloudSnapshot = await backend.readMainSnapshot();
     if (!cloudSnapshot) {
       useAppStore.getState().setCloudStatus("idle");
-      throw new Error("No cloud backup found yet.");
+      throw new Error(t("cloud.err.noBackup"));
     }
     await useAppStore.getState().applyCloudSnapshot(cloudSnapshot);
     useAppStore.getState().setCloudStatus("synced");
@@ -170,7 +171,7 @@ export async function manualCloudLoad(): Promise<void> {
   } catch (error) {
     useAppStore
       .getState()
-      .setCloudStatus("error", error instanceof Error ? error.message : "Load failed");
+      .setCloudStatus("error", error instanceof Error ? error.message : t("cloud.err.loadFailed"));
     throw error;
   }
 }
@@ -197,7 +198,7 @@ export async function restoreFromSource(id: string): Promise<void> {
     const snapshot = id === "latest" ? await backend.readMainSnapshot() : await backend.readHistorySnapshot(id);
     if (!snapshot) {
       useAppStore.getState().setCloudStatus("idle");
-      throw new Error("That backup could not be found.");
+      throw new Error(t("cloud.err.backupMissing"));
     }
     await useAppStore.getState().applyCloudSnapshot(snapshot);
     useAppStore.getState().setCloudStatus("synced");
@@ -206,7 +207,7 @@ export async function restoreFromSource(id: string): Promise<void> {
   } catch (error) {
     useAppStore
       .getState()
-      .setCloudStatus("error", error instanceof Error ? error.message : "Restore failed");
+      .setCloudStatus("error", error instanceof Error ? error.message : t("cloud.err.restoreFailed"));
     throw error;
   }
 }

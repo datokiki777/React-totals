@@ -8,6 +8,9 @@ export type Locale = "en";
 
 export const LOCALES: { id: Locale; label: string }[] = [{ id: "en", label: "English" }];
 
+/** BCP-47 tag used for dates/numbers/weekday names (Intl) per language. */
+const INTL_TAGS: Record<Locale, string> = { en: "en-US" };
+
 const DICTIONARIES: Record<Locale, Dictionary> = { en };
 const FALLBACK: Locale = "en";
 const STORAGE_KEY = "app-language";
@@ -43,6 +46,10 @@ export function setLocale(locale: Locale): void {
   }
   if (typeof document !== "undefined") document.documentElement.lang = locale;
   listeners.forEach((l) => l());
+}
+
+export function intlTag(): string {
+  return INTL_TAGS[current];
 }
 
 /** Translate outside React (stores, dialogs, exports). */

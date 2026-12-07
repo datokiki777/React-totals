@@ -8,7 +8,7 @@ import { useBackToClose } from "../../shared/hooks/useBackToClose";
 import { useOpenClientInEdit } from "../navigation/useOpenClientInEdit";
 import { ChevronBadge } from "../../shared/ui/ChevronBadge";
 import styles from "./Today.module.css";
-import { useT } from "../../i18n";
+import { intlTag, useT } from "../../i18n";
 
 const DAY_MS = 86_400_000;
 
@@ -21,7 +21,7 @@ function dayLabel(day: Date, today: Date, t: ReturnType<typeof useT>): string {
   if (diff === 0) return t("today.title");
   if (diff === -1) return t("today.yesterday");
   if (diff === 1) return t("today.tomorrow");
-  return day.toLocaleDateString("en-GB", { weekday: "long" });
+  return day.toLocaleDateString(intlTag(), { weekday: "long" });
 }
 
 /** Full-screen overview of who is working on a given day, per group. */
