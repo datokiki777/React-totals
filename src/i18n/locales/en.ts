@@ -93,6 +93,7 @@ export const en = {
   "review.rows_other": "{count} rows",
   "review.defaultRate": "Default {rate}%",
   "review.noPeriods": "No periods.",
+  "review.noClients": "No clients.",
   "search.confirmOpen": "Open this client in Edit mode?",
   "search.placeholder": "Search client, address, note, worker or date…",
   "search.worker": "Worker: {name}",

@@ -108,7 +108,7 @@ export function ReviewPeriodCard({
       </summary>
 
       <div className={styles.clientList}>
-        {rows.length === 0 && <div className={styles.hint}>No clients.</div>}
+        {rows.length === 0 && <div className={styles.hint}>{t("review.noClients")}</div>}
         {rows.map((row) => (
           <div
             key={row.id}
