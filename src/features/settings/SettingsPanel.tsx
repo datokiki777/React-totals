@@ -6,7 +6,7 @@ import { NumericTextField } from "../../shared/ui/NumericTextField";
 import packageJson from "../../../package.json";
 import styles from "./SettingsPanel.module.css";
 import { useBackToClose } from "../../shared/hooks/useBackToClose";
-import { useT } from "../../i18n";
+import { LOCALES, getLocale, setLocale, useT } from "../../i18n";
 import { rich } from "../../i18n/rich";
 
 const CURRENCY_OPTIONS = [
@@ -53,6 +53,24 @@ export function SettingsPanel() {
 
   return (
     <div className={styles.wrap}>
+      <section className={styles.card}>
+        <h2 className={styles.cardTitle}>{t("settings.language.title")}</h2>
+        <div className={styles.langRow} role="radiogroup" aria-label={t("settings.language.title")}>
+          {LOCALES.map((l) => (
+            <button
+              key={l.id}
+              type="button"
+              role="radio"
+              aria-checked={getLocale() === l.id}
+              className={getLocale() === l.id ? styles.langBtnActive : styles.langBtn}
+              onClick={() => setLocale(l.id)}
+            >
+              {l.label}
+            </button>
+          ))}
+        </div>
+      </section>
+
       <section className={styles.card}>
         <h2 className={styles.cardTitle}>{t("settings.defaults.title")}</h2>
         <div className={styles.fieldRow}>

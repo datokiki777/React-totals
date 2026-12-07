@@ -1,17 +1,21 @@
 import { useSyncExternalStore } from "react";
 import { en, type TranslationKey } from "./locales/en";
+import { ka } from "./locales/ka";
 import { translate, type Dictionary, type Params } from "./translate";
 
 export type { TranslationKey } from "./locales/en";
 
-export type Locale = "en";
+export type Locale = "en" | "ka";
 
-export const LOCALES: { id: Locale; label: string }[] = [{ id: "en", label: "English" }];
+export const LOCALES: { id: Locale; label: string }[] = [
+  { id: "en", label: "English" },
+  { id: "ka", label: "ქართული" },
+];
 
 /** BCP-47 tag used for dates/numbers/weekday names (Intl) per language. */
-const INTL_TAGS: Record<Locale, string> = { en: "en-US" };
+const INTL_TAGS: Record<Locale, string> = { en: "en-US", ka: "ka-GE" };
 
-const DICTIONARIES: Record<Locale, Dictionary> = { en };
+const DICTIONARIES: Record<Locale, Dictionary> = { en, ka };
 const FALLBACK: Locale = "en";
 const STORAGE_KEY = "app-language";
 

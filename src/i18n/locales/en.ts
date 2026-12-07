@@ -296,6 +296,7 @@ export const en = {
   "cloud.err.restoreFailed": "Restore failed",
   "cloud.err.noBackup": "No cloud backup found yet.",
   "cloud.err.backupMissing": "That backup could not be found.",
+  "settings.language.title": "Language",
 } as const;
 
 export type MessageKey = keyof typeof en;
