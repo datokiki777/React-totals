@@ -479,3 +479,13 @@
     text-align: left;
   }
 }
+
+/* Georgian labels are longer: tighten the chips so the paid-weeks chip can
+   share the row with Gross / Net / My € like in English. */
+.periodSums:lang(ka) {
+  gap: 3px;
+}
+.badge:lang(ka) {
+  padding: 2px 4px;
+  font-size: 9px;
+}
