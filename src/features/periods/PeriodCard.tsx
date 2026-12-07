@@ -12,8 +12,10 @@ import { getPeriodById, getGroupById, getRowsForPeriod } from "../../shared/lib/
 import { ClientRowItem } from "../clients/ClientRowItem";
 import styles from "./PeriodCard.module.css";
 import { ChevronBadge } from "../../shared/ui/ChevronBadge";
+import { useT } from "../../i18n";
 
 export function PeriodCard({ periodId }: { periodId: string }) {
+  const t = useT();
   const period = useAppStore((s) => getPeriodById(s.periods, periodId));
   const group = useAppStore((s) => (period ? getGroupById(s.groups, period.groupId) : undefined));
   const allPeriods = useAppStore((s) => s.periods);
@@ -58,7 +60,7 @@ export function PeriodCard({ periodId }: { periodId: string }) {
   async function handleRemovePeriod() {
     if (
       confirmDestructive &&
-      !(await confirmDialog("Delete this period and all its clients?", { danger: true }))
+      !(await confirmDialog(t("period.confirmDelete"), { danger: true }))
     ) {
       return;
     }
@@ -80,9 +82,7 @@ export function PeriodCard({ periodId }: { periodId: string }) {
 
     if (overlapsWith) {
       const label = `${formatPeriodDate(overlapsWith.fromDate)} → ${formatPeriodDate(overlapsWith.toDate)}`;
-      const proceed = await confirmDialog(
-        `This date range overlaps with another period in this group (${label}). Continue anyway?`
-      );
+      const proceed = await confirmDialog(t("period.overlap", { range: label }));
       if (!proceed) return;
     }
 
@@ -94,12 +94,9 @@ export function PeriodCard({ periodId }: { periodId: string }) {
     const mismatch = getPeriodWeekMismatch(nextFrom, nextTo);
     const before = getPeriodWeekMismatch(period.fromDate, period.toDate);
     if (mismatch && mismatch.days !== before?.days) {
-      await noticeDialog(
-        `⚠️ This period is ${mismatch.days} days — not a whole number of weeks.\n\n` +
-          `Weeks are counted by rounding up, so it counts as ${mismatch.weeks} week${mismatch.weeks === 1 ? "" : "s"}. ` +
-          "If that is not what you meant, check the From / To dates.",
-        { okLabel: "OK, got it" }
-      );
+      await noticeDialog(t("period.weekMismatch", { days: mismatch.days, count: mismatch.weeks, weeks: mismatch.weeks }), {
+        okLabel: t("period.weekMismatch.ok"),
+      });
     }
   }
 
@@ -112,7 +109,7 @@ export function PeriodCard({ periodId }: { periodId: string }) {
         onClick={() => setCollapsed((v) => !v)}
       >
         <span className={styles.collapseBtnLead}>
-          <span className={styles.collapseBtnTitle}>Period</span>
+          <span className={styles.collapseBtnTitle}>{t("period.title")}</span>
           <span className={styles.groupTag}>{group.name}</span>
           {period.carNumber && <span className={styles.carTag}>🚗 {period.carNumber}</span>}
         </span>
@@ -125,21 +122,21 @@ export function PeriodCard({ periodId }: { periodId: string }) {
       {!collapsed && (
         <>
           <div className={styles.body}>
-            <h3 className={styles.sectionTitle}>Period</h3>
+            <h3 className={styles.sectionTitle}>{t("period.title")}</h3>
 
             <div className={styles.topFields}>
-              <span className={styles.groupPill}>Group: {group.name}</span>
+              <span className={styles.groupPill}>{t("period.group", { name: group.name })}</span>
               <label className={styles.sortToggle}>
                 <input
                   type="checkbox"
                   checked={sortMode}
                   onChange={(e) => setSortMode(e.target.checked)}
                 />
-                <span>Sort clients</span>
+                <span>{t("period.sortClients")}</span>
               </label>
               <div className={styles.numberFieldsRow}>
                 <label className={styles.narrowField}>
-                  <span>Paid Weeks</span>
+                  <span>{t("period.paidWeeks")}</span>
                   <input
                     type="text"
                     inputMode="numeric"
@@ -152,7 +149,7 @@ export function PeriodCard({ periodId }: { periodId: string }) {
                   />
                 </label>
                 <label className={styles.narrowField}>
-                  <span>Car Number</span>
+                  <span>{t("period.carNumber")}</span>
                   <input
                     type="text"
                     inputMode="numeric"
@@ -177,7 +174,7 @@ export function PeriodCard({ periodId }: { periodId: string }) {
               data-period-dates={period.id}
             >
               <label className={styles.field}>
-                <span>From</span>
+                <span>{t("period.from")}</span>
                 <input
                   type="date"
                   value={period.fromDate ?? ""}
@@ -185,7 +182,7 @@ export function PeriodCard({ periodId }: { periodId: string }) {
                 />
               </label>
               <label className={styles.field}>
-                <span>To</span>
+                <span>{t("period.to")}</span>
                 <input
                   type="date"
                   value={period.toDate ?? ""}
@@ -196,17 +193,17 @@ export function PeriodCard({ periodId }: { periodId: string }) {
 
             <div className={styles.actions}>
               <button className={styles.btnPrimary} type="button" onClick={() => addClientRow(period.id)}>
-                + Add client
+                {t("period.addClient")}
               </button>
               <button className={styles.btnDanger} type="button" onClick={handleRemovePeriod}>
-                Remove period
+                {t("period.remove")}
               </button>
               <button
                 className={styles.btnSecondary}
                 type="button"
                 onClick={() => addPeriod(period.groupId)}
               >
-                + Add period
+                {t("period.add")}
               </button>
             </div>
           </div>
@@ -215,12 +212,12 @@ export function PeriodCard({ periodId }: { periodId: string }) {
             <table className={styles.table}>
               <thead>
                 <tr>
-                  <th>Customer</th>
-                  <th>Gross</th>
-                  <th>Net</th>
-                  <th>City</th>
-                  <th>Done</th>
-                  <th>Actions</th>
+                  <th>{t("table.customer")}</th>
+                  <th>{t("table.gross")}</th>
+                  <th>{t("table.net")}</th>
+                  <th>{t("table.city")}</th>
+                  <th>{t("table.done")}</th>
+                  <th>{t("table.actions")}</th>
                 </tr>
               </thead>
               <tbody>
@@ -236,7 +233,7 @@ export function PeriodCard({ periodId }: { periodId: string }) {
               </tbody>
               <tfoot>
                 <tr>
-                  <td className={styles.totalLabel}>Total</td>
+                  <td className={styles.totalLabel}>{t("table.total")}</td>
                   <td data-testid="period-total-gross">
                     <span className="js-money">{formatMoney(totals.gross)}</span>
                   </td>
@@ -244,7 +241,7 @@ export function PeriodCard({ periodId }: { periodId: string }) {
                     <span className="js-money">{formatMoney(totals.net)}</span>
                   </td>
                   <td colSpan={3}>
-                    My €:{" "}
+                    {t("money.myEur")}:{" "}
                     <b data-testid="period-total-my-eur">
                       <span className="js-money">{formatMoney(totals.myEur)}</span>
                     </b>
