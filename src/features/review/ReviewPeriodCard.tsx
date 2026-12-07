@@ -10,6 +10,7 @@ import { useBackToClose } from "../../shared/hooks/useBackToClose";
 import type { ClientRow, Group, Period } from "../../shared/types/domain";
 import styles from "./ReviewList.module.css";
 import { ChevronBadge } from "../../shared/ui/ChevronBadge";
+import { useT } from "../../i18n";
 
 /** How long a press must be held before jumping to that client in Edit
  * mode counts as intentional (ms) — same threshold as the group
@@ -30,6 +31,7 @@ export function ReviewPeriodCard({
   rows: ClientRow[];
   group: Group;
 }) {
+  const t = useT();
   const totals = useMemo(() => computePeriodTotals(period, rows, rate), [period, rows, rate]);
   const openClientInEdit = useOpenClientInEdit();
   const pressTimer = useRef<number | null>(null);
@@ -79,19 +81,19 @@ export function ReviewPeriodCard({
               {formatPeriodDate(period.fromDate)} → {formatPeriodDate(period.toDate)}
             </div>
             <div className={styles.periodMini}>
-              {rows.length} clients{period.carNumber ? ` · 🚗 ${period.carNumber}` : ""}
+              {t("review.clients", { count: rows.length })}{period.carNumber ? ` · 🚗 ${period.carNumber}` : ""}
             </div>
           </div>
         </div>
         <div className={styles.periodSums}>
           <span className={styles.badge}>
-            Gross: <b className="js-money">{formatMoney(totals.gross)}</b>
+            {t("money.gross")}: <b className="js-money">{formatMoney(totals.gross)}</b>
           </span>
           <span className={styles.badge}>
-            Net: <b className="js-money">{formatMoney(totals.net)}</b>
+            {t("money.net")}: <b className="js-money">{formatMoney(totals.net)}</b>
           </span>
           <span className={styles.badge}>
-            My €: <b className="js-money">{formatMoney(totals.myEur)}</b>
+            {t("money.myEur")}: <b className="js-money">{formatMoney(totals.myEur)}</b>
           </span>
           {(() => {
             const { spanWeeks, fullyPaid } = getPeriodPaidStatus(period);
@@ -129,8 +131,8 @@ export function ReviewPeriodCard({
                 <button
                   type="button"
                   className={row.visitDate || row.visitDays ? styles.visitIconSet : styles.visitIcon}
-                  aria-label="View visit date and days"
-                  title="View visit date and days"
+                  aria-label={t("review.visit.view")}
+                  title={t("review.visit.view")}
                   onPointerDown={(e) => e.stopPropagation()}
                   onClick={(e) => {
                     e.stopPropagation();
@@ -141,17 +143,17 @@ export function ReviewPeriodCard({
                 </button>
               </div>
               <div className={styles.clientCity}>
-                City:{" "}
+                {t("review.city")}{" "}
                 {looksLikeUrl(row.city) ? (
                   <a
                     href={row.city.trim()}
                     target="_blank"
                     rel="noopener noreferrer"
                     className={styles.clientCityLink}
-                    aria-label="Open location in Maps"
+                    aria-label={t("review.openMaps")}
                     onPointerDown={(e) => e.stopPropagation()}
                   >
-                    📍 Open in Maps
+                    {t("review.openInMaps")}
                   </a>
                 ) : (
                   <b>{row.city.trim() || "—"}</b>
@@ -164,8 +166,8 @@ export function ReviewPeriodCard({
               )}
             </div>
             <div className={styles.clientValues}>
-              <span>Gross: <b className="js-money">{formatMoney(parseMoney(row.gross) || 0)}</b></span>
-              <span>Net: <b className="js-money">{formatMoney(parseMoney(row.net) || 0)}</b></span>
+              <span>{t("money.gross")}: <b className="js-money">{formatMoney(parseMoney(row.gross) || 0)}</b></span>
+              <span>{t("money.net")}: <b className="js-money">{formatMoney(parseMoney(row.net) || 0)}</b></span>
             </div>
           </div>
         ))}
@@ -178,24 +180,24 @@ export function ReviewPeriodCard({
         >
           <div className={styles.visitModalCard} onClick={(e) => e.stopPropagation()}>
             <div className={styles.visitModalTitle}>
-              📅 {visitModalRow.customer.trim() || "Client"}
+              📅 {visitModalRow.customer.trim() || t("common.client")}
             </div>
             {visitModalRow.visitDate || visitModalRow.visitDays ? (
               <div className={styles.visitModalBody}>
                 {visitModalRow.visitDate
                   ? formatPeriodDate(visitModalRow.visitDate)
-                  : "No date set"}
-                {visitModalRow.visitDays ? ` · ${visitModalRow.visitDays} day${visitModalRow.visitDays > 1 ? "s" : ""}` : ""}
+                  : t("review.visit.noDate")}
+                {visitModalRow.visitDays ? ` · ${t("common.days", { count: visitModalRow.visitDays })}` : ""}
               </div>
             ) : (
-              <div className={styles.visitModalEmpty}>No visit date set for this client.</div>
+              <div className={styles.visitModalEmpty}>{t("review.visit.none")}</div>
             )}
             <button
               type="button"
               className={styles.visitModalClose}
               onClick={() => setVisitModalRowId(null)}
             >
-              Close
+              {t("common.close")}
             </button>
           </div>
         </div>
