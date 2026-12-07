@@ -74,6 +74,7 @@ export function ReviewPeriodCard({
           setOpen((v) => !v);
         }}
       >
+        <div className={styles.periodTop}>
         <div className={styles.periodHead}>
           <ChevronBadge open={open} />
           <div className={styles.periodMeta}>
@@ -85,6 +86,16 @@ export function ReviewPeriodCard({
             </div>
           </div>
         </div>
+          {(() => {
+            const { spanWeeks, fullyPaid } = getPeriodPaidStatus(period);
+            if (spanWeeks === null) return null;
+            return (
+              <span className={fullyPaid ? styles.badgePaid : styles.badgeUnpaid}>
+                💰 {period.paidWeeks ?? 0}w / {spanWeeks}w
+              </span>
+            );
+          })()}
+        </div>
         <div className={styles.periodSums}>
           <span className={styles.badge}>
             {t("money.gross")}: <b className="js-money">{formatMoney(totals.gross)}</b>
@@ -95,15 +106,6 @@ export function ReviewPeriodCard({
           <span className={styles.badge}>
             {t("money.myEur")}: <b className="js-money">{formatMoney(totals.myEur)}</b>
           </span>
-          {(() => {
-            const { spanWeeks, fullyPaid } = getPeriodPaidStatus(period);
-            if (spanWeeks === null) return null;
-            return (
-              <span className={fullyPaid ? styles.badgePaid : styles.badgeUnpaid}>
-                💰 {period.paidWeeks ?? 0}w / {spanWeeks}w
-              </span>
-            );
-          })()}
         </div>
       </summary>
 
