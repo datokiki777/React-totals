@@ -9,6 +9,7 @@ import { VisitPanelRows } from "./VisitPanelRows";
 import styles from "./ClientRowItem.module.css";
 import { STATUS_LABEL_ICON, isExcludedFromTotals } from "../../shared/lib/statuses";
 import { useBackToClose } from "../../shared/hooks/useBackToClose";
+import { useT } from "../../i18n";
 
 export function ClientRowItem({
   rowId,
@@ -21,6 +22,7 @@ export function ClientRowItem({
   isFirst?: boolean;
   isLast?: boolean;
 }) {
+  const t = useT();
   const row = useAppStore((s) => s.clientRows.find((r) => r.id === rowId));
   const updateRow = useAppStore((s) => s.updateClientRow);
   const removeRow = useAppStore((s) => s.removeClientRow);
@@ -42,7 +44,7 @@ export function ClientRowItem({
     if (!row) return;
     if (
       confirmDestructive &&
-      !(await confirmDialog(`Delete client "${row.customer || "Unnamed"}"?`, { danger: true }))
+      !(await confirmDialog(t("client.confirmDelete", { name: row.customer || t("client.unnamed") }), { danger: true }))
     ) {
       return;
     }
@@ -59,8 +61,8 @@ export function ClientRowItem({
     if (!Number.isFinite(gross) || !Number.isFinite(net)) return;
     if (Math.abs(gross - net) <= 500) return;
     await confirmDialog(
-      `Net (${row.net}) looks far off from Gross (${row.gross}) — Net is usually within 500 of Gross. Are you sure this is correct?`,
-      { confirmLabel: "Yes, it's correct" }
+      t("client.netFar", { net: row.net, gross: row.gross }),
+      { confirmLabel: t("client.netFar.ok") }
     );
   }
 
@@ -92,9 +94,9 @@ export function ClientRowItem({
       return;
     }
 
-    const goEdit = await confirmDialog(`${problem}\n\nCorrect the period dates?`, {
-      confirmLabel: "Edit period",
-      cancelLabel: "Keep as is",
+    const goEdit = await confirmDialog(t("visit.problem.fix", { problem }), {
+      confirmLabel: t("visit.problem.editPeriod"),
+      cancelLabel: t("visit.problem.keep"),
     });
     if (!goEdit) return; // Period kept as is -> the out-of-range entry is never saved.
 
@@ -126,7 +128,7 @@ export function ClientRowItem({
         <input
           className={styles.input}
           value={row.customer}
-          placeholder="Client name"
+          placeholder={t("client.namePlaceholder")}
           autoComplete="chrome-off"
           autoCorrect="off"
           autoCapitalize="words"
@@ -142,9 +144,9 @@ export function ClientRowItem({
           <span className={styles.commentIcon} aria-hidden="true">
             ✎
           </span>
-          <span className={styles.commentLabel}>Comment</span>
+          <span className={styles.commentLabel}>{t("client.comment")}</span>
           <span className={row.comment ? styles.commentStateSaved : styles.commentStateEmpty}>
-            {row.comment ? "Saved" : "Add note"}
+            {row.comment ? t("client.comment.saved") : t("client.comment.add")}
           </span>
           <span className={styles.commentChevron} aria-hidden="true">
             {commentOpen ? "⌄" : "›"}
@@ -155,7 +157,7 @@ export function ClientRowItem({
             className={styles.commentInput}
             rows={2}
             maxLength={1000}
-            placeholder="Private note for this client..."
+            placeholder={t("client.comment.placeholder")}
             value={row.comment}
             onChange={(e) => updateRow(row.id, { comment: e.target.value })}
           />
@@ -194,7 +196,7 @@ export function ClientRowItem({
         <input
           className={styles.input}
           value={row.city}
-          placeholder="City"
+          placeholder={t("client.cityPlaceholder")}
           autoComplete="chrome-off"
           autoCorrect="off"
           autoCapitalize="words"
@@ -217,8 +219,8 @@ export function ClientRowItem({
             type="button"
             className={row.visitDate || row.visitDays ? styles.visitBtnSet : styles.visitBtn}
             aria-expanded={visitPanelOpen}
-            aria-label="Set visit date and days"
-            title="Set visit date and days"
+            aria-label={t("client.visit.set")}
+            title={t("client.visit.set")}
             onClick={() => setVisitPanelOpen((v) => !v)}
           >
             📅
@@ -229,7 +231,7 @@ export function ClientRowItem({
                 className={styles.moveBtn}
                 type="button"
                 disabled={isFirst}
-                aria-label="Move client up"
+                aria-label={t("client.moveUp")}
                 onClick={() => moveRow(row.id, "up")}
               >
                 ▲
@@ -238,7 +240,7 @@ export function ClientRowItem({
                 className={styles.moveBtn}
                 type="button"
                 disabled={isLast}
-                aria-label="Move client down"
+                aria-label={t("client.moveDown")}
                 onClick={() => moveRow(row.id, "down")}
               >
                 ▼
@@ -246,7 +248,7 @@ export function ClientRowItem({
             </span>
           )}
           <button className={styles.removeBtn} type="button" onClick={handleRemove}>
-            Remove
+            {t("client.remove")}
           </button>
         </div>
       </td>
