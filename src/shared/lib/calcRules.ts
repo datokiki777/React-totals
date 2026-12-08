@@ -23,6 +23,9 @@ export const CALC_FINGERPRINT = "70b8f647";
 
 export const CALC_RULE_TOGGLES_ENABLED = false;
 
+/** Values for {placeholders} in the window's intro line. */
+export const CALC_INTRO_PARAMS = { rate: 13 };
+
 export interface CalcRule {
   id: string;
   title: TranslationKey;
