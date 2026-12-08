@@ -9,6 +9,7 @@ import type {
 import { COUNTED_STATUSES, emptyStatusCounts, isExcludedFromTotals } from "./statuses";
 import { parseMoney, clampRate } from "./money";
 import { getPeriodsForGroup } from "./entityLookup";
+import { DEFAULT_CALC_OPTIONS, type CalcOptions } from "./calcOptions";
 import {
   calcCoveredWeeks,
   daysBetweenInclusive,
@@ -19,6 +20,11 @@ import {
 } from "./dates";
 
 /**
+ * HEADS-UP: these functions define the numbers the "How it's calculated"
+ * window explains (calcRules.ts + the calc.* texts in locales/*.ts). Change a
+ * formula here and calcRules.test.ts fails until the rules/texts are reviewed
+ * and CALC_FINGERPRINT is updated — that is the reminder, on purpose.
+ *
  * Faithful port of the old app's calcPeriodTotals() (js/12-calc-totals.js).
  *
  * - Rows marked "wrong" are excluded entirely from every total.
@@ -35,7 +41,8 @@ import {
 export function computePeriodTotals(
   period: Pick<Period, "id">,
   rows: ClientRow[],
-  ratePercent: number
+  ratePercent: number,
+  options: CalcOptions = DEFAULT_CALC_OPTIONS
 ): PeriodTotals {
   const rate = clampRate(ratePercent) / 100;
   const periodRows = rows.filter((r) => r.periodId === period.id);
@@ -46,7 +53,7 @@ export function computePeriodTotals(
   let unpaid = 0;
 
   for (const row of periodRows) {
-    if (isExcludedFromTotals(row.status)) continue;
+    if (options.excludeWrongRows && isExcludedFromTotals(row.status)) continue;
 
     const grossRaw = row.gross.trim();
     const netRaw = row.net.trim();
@@ -77,10 +84,10 @@ export function computePeriodTotals(
   return { gross, net, myEur, unpaid };
 }
 
-function periodHasMoneyValue(period: Period, rows: ClientRow[], key: "gross" | "net"): boolean {
+function periodHasMoneyValue(period: Period, rows: ClientRow[], key: "gross" | "net", options: CalcOptions): boolean {
   return rows.some((row) => {
     if (row.periodId !== period.id) return false;
-    if (isExcludedFromTotals(row.status)) return false;
+    if (options.excludeWrongRows && isExcludedFromTotals(row.status)) return false;
     const raw = row[key].trim();
     if (!raw) return false;
     return Number.isFinite(parseMoney(raw));
@@ -95,13 +102,14 @@ function periodHasMoneyValue(period: Period, rows: ClientRow[], key: "gross" | "
 export function computeGroupFinancials(
   group: Group,
   periods: Period[],
-  rows: ClientRow[]
+  rows: ClientRow[],
+  options: CalcOptions = DEFAULT_CALC_OPTIONS
 ): GroupFinancials {
   const groupPeriods = getPeriodsForGroup(periods, group.id);
 
   const totals = groupPeriods.reduce(
     (acc, p) => {
-      const t = computePeriodTotals(p, rows, group.defaultRate);
+      const t = computePeriodTotals(p, rows, group.defaultRate, options);
       acc.gross += t.gross;
       acc.net += t.net;
       acc.myEur += t.myEur;
@@ -112,7 +120,7 @@ export function computeGroupFinancials(
   );
 
   const weeklySalary = Math.max(0, Math.round(group.defaultSalary)) / 4;
-  const grossWeeks = calcCoveredWeeks(groupPeriods, (p) => periodHasMoneyValue(p, rows, "gross"));
+  const grossWeeks = calcCoveredWeeks(groupPeriods, (p) => periodHasMoneyValue(p, rows, "gross", options));
   const paidWeeks = groupPeriods.reduce((sum, p) => sum + Math.max(0, Math.floor(p.paidWeeks ?? 0)), 0);
   const salaryAccrued = weeklySalary * grossWeeks;
   const salaryPaid = weeklySalary * Math.min(paidWeeks, grossWeeks);
@@ -134,11 +142,12 @@ export function computeGroupFinancials(
 export function computeGrandTotals(
   groups: Group[],
   periods: Period[],
-  rows: ClientRow[]
+  rows: ClientRow[],
+  options: CalcOptions = DEFAULT_CALC_OPTIONS
 ): GroupFinancials {
   return groups.reduce(
     (acc, group) => {
-      const t = computeGroupFinancials(group, periods, rows);
+      const t = computeGroupFinancials(group, periods, rows, options);
       acc.gross += t.gross;
       acc.net += t.net;
       acc.myEur += t.myEur;
@@ -189,7 +198,8 @@ export function computeMonthlyTotals(
   monthKey: string | null,
   groups: Group[],
   periods: Period[],
-  rows: ClientRow[]
+  rows: ClientRow[],
+  options: CalcOptions = DEFAULT_CALC_OPTIONS
 ): { gross: number; net: number; myEur: number } {
   const result = { gross: 0, net: 0, myEur: 0 };
   if (!monthKey) return result;
@@ -211,7 +221,7 @@ export function computeMonthlyTotals(
     if (overlapDays <= 0 || totalDays <= 0) continue;
 
     const ratio = overlapDays / totalDays;
-    const t = computePeriodTotals(period, rows, rate);
+    const t = computePeriodTotals(period, rows, rate, options);
 
     result.gross += t.gross * ratio;
     result.net += t.net * ratio;
