@@ -118,3 +118,65 @@ export const CALC_RULES: CalcRule[] = [
     },
   },
 ];
+
+/* ---------- Scheme window: flow diagram + worked table ---------- */
+
+export type SchemeTone = "info" | "success" | "accent" | "neutral";
+
+export interface SchemeNode {
+  id: string;
+  title: TranslationKey;
+  sub: TranslationKey;
+  tone: SchemeTone;
+  skipped?: boolean;
+}
+
+export interface SchemeRow {
+  title: TranslationKey;
+  sub: TranslationKey;
+  cells: string[];
+  skipped?: boolean;
+}
+
+export interface CalcScheme {
+  /** Each inner array is one row of boxes; an arrow joins consecutive rows. */
+  flow: SchemeNode[][];
+  columns: TranslationKey[];
+  rows: SchemeRow[];
+  total: string[];
+}
+
+const dash = (n: number) => (n === 0 ? "—" : m(n));
+
+/** Numbers come from the real calc functions, like the rule examples. */
+export function buildCalcScheme(): CalcScheme {
+  const cellsOf = (r: ClientRow, skipped: boolean): string[] => {
+    const t = computePeriodTotals({ id: "p1" }, [r], RATE);
+    return skipped
+      ? [r.gross, r.net || "—", "—", "—"]
+      : [r.gross, r.net || "—", m(t.myEur), dash(t.unpaid)];
+  };
+  const t = computePeriodTotals({ id: "p1" }, SAMPLE_ROWS, RATE);
+  return {
+    flow: [
+      [
+        { id: "rows", title: "scheme.rows.title", sub: "scheme.rows.sub", tone: "info" },
+        { id: "wrong", title: "scheme.wrong.title", sub: "scheme.wrong.sub", tone: "neutral", skipped: true },
+      ],
+      [{ id: "period", title: "scheme.period.title", sub: "scheme.period.sub", tone: "success" }],
+      [{ id: "group", title: "scheme.group.title", sub: "scheme.group.sub", tone: "success" }],
+      [
+        { id: "salary", title: "scheme.salary.title", sub: "scheme.salary.sub", tone: "accent" },
+        { id: "unpaid", title: "scheme.unpaid.title", sub: "scheme.unpaid.sub", tone: "accent" },
+      ],
+      [{ id: "income", title: "scheme.income.title", sub: "scheme.income.sub", tone: "success" }],
+    ],
+    columns: ["calc.gross.title", "calc.net.title", "calc.myEur.title", "calc.unpaid.title"],
+    rows: [
+      { title: "scheme.clientA", sub: "scheme.note.net", cells: cellsOf(SAMPLE_ROWS[0], false) },
+      { title: "scheme.clientB", sub: "scheme.note.gross", cells: cellsOf(SAMPLE_ROWS[1], false) },
+      { title: "scheme.clientC", sub: "scheme.note.wrong", cells: cellsOf(SAMPLE_ROWS[2], true), skipped: true },
+    ],
+    total: [m(t.gross), m(t.net), m(t.myEur), m(t.unpaid)],
+  };
+}

@@ -4,7 +4,7 @@ import moneySrc from "./money.ts?raw";
 import statusesSrc from "./statuses.ts?raw";
 import datesSrc from "./dates.ts?raw";
 import { computePeriodTotals } from "./calc";
-import { CALC_FINGERPRINT, CALC_RULES } from "./calcRules";
+import { buildCalcScheme, CALC_FINGERPRINT, CALC_RULES } from "./calcRules";
 import { en } from "../../i18n/locales/en";
 import { ka } from "../../i18n/locales/ka";
 import { translate } from "../../i18n/translate";
@@ -53,6 +53,16 @@ describe("How it's calculated — stays in step with the formulas", () => {
         }
       }
     }
+  });
+
+  it("the scheme table shows the real per-client and total figures", () => {
+    const sc = buildCalcScheme();
+    expect(sc.rows.map((r) => r.cells)).toEqual([
+      ["1000", "900", "117", "—"],
+      ["500", "—", "65", "65"],
+      ["300", "300", "—", "—"],
+    ]);
+    expect(sc.total).toEqual(["1500", "900", "182", "65"]);
   });
 
   it("the 'Wrong' switch really changes the totals (foundation for future toggles)", () => {
