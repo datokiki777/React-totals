@@ -11,6 +11,7 @@ import type { ClientRow, Group, Period } from "../../shared/types/domain";
 import styles from "./ReviewList.module.css";
 import { ChevronBadge } from "../../shared/ui/ChevronBadge";
 import { useT } from "../../i18n";
+import { FixedLabel } from "../../i18n/FixedLabel";
 
 /** How long a press must be held before jumping to that client in Edit
  * mode counts as intentional (ms) — same threshold as the group
@@ -199,7 +200,7 @@ export function ReviewPeriodCard({
               className={styles.visitModalClose}
               onClick={() => setVisitModalRowId(null)}
             >
-              {t("common.close")}
+              <FixedLabel k="common.close" />
             </button>
           </div>
         </div>
