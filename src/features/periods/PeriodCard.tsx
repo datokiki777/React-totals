@@ -11,6 +11,7 @@ import {
 import { confirmDialog, noticeDialog } from "../../shared/modal/modalStore";
 import { getPeriodById, getGroupById, getRowsForPeriod } from "../../shared/lib/entityLookup";
 import { ClientRowItem } from "../clients/ClientRowItem";
+import { YearChip } from "../../shared/ui/YearMarks";
 import styles from "./PeriodCard.module.css";
 import { ChevronBadge } from "../../shared/ui/ChevronBadge";
 import { useT } from "../../i18n";
@@ -116,6 +117,7 @@ export function PeriodCard({ periodId }: { periodId: string }) {
           <span className={styles.collapseBtnTitle}>{t("period.title")}</span>
           <span className={styles.groupTag}>{group.name}</span>
           {period.carNumber && <span className={styles.carTag}>🚗 {period.carNumber}</span>}
+          <YearChip period={period} />
         </span>
         <span className={styles.meta}>
           {formatPeriodDate(period.fromDate)} → {formatPeriodDate(period.toDate)}
