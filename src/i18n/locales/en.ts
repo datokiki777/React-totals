@@ -178,7 +178,7 @@ export const en = {
   "overview.clientsCount": "{count} Clients",
   "overview.modeGroup": "Group",
   "overview.modeCar": "Car",
-  "overview.carTotal": "Car · Total statistics",
+  "overview.carTotal": "Total",
   "overview.noCars": "No car numbers yet",
   "overview.totalMyEur": "Total My €",
   "overview.totalGross": "Total Gross",
