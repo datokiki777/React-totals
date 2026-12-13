@@ -6,8 +6,6 @@ import { parseMoney } from "../../shared/lib/money";
 import { parseDateOnly } from "../../shared/lib/dates";
 import { getVisitProblem } from "../../shared/lib/visit";
 import { VisitPanelRows } from "./VisitPanelRows";
-import { MoneyEntriesModal } from "./MoneyEntriesModal";
-import type { MoneyField } from "../../shared/lib/moneyEntries";
 import styles from "./ClientRowItem.module.css";
 import { STATUS_LABEL_ICON, isExcludedFromTotals } from "../../shared/lib/statuses";
 import { useBackToClose } from "../../shared/hooks/useBackToClose";
@@ -40,8 +38,6 @@ export function ClientRowItem({
   useBackToClose(visitPanelOpen, () => setVisitPanelOpen(false));
   useBackToClose(daysPickerOpen, () => setDaysPickerOpen(false));
   const highlightPeriodDates = useAppStore((s) => s.highlightPeriodDates);
-  // Which "+" entries modal (Gross or Net) is open for this row.
-  const [entriesField, setEntriesField] = useState<MoneyField | null>(null);
 
   if (!row) return null;
 
@@ -169,55 +165,33 @@ export function ClientRowItem({
         )}
       </td>
       <td>
-        <div className={styles.moneyField}>
-          <input
-            className={styles.input}
-            type="text"
-            inputMode="numeric"
-            value={row.gross}
-            placeholder="0"
-            autoComplete="chrome-off"
-            autoCorrect="off"
-            autoCapitalize="off"
-            spellCheck={false}
-            onChange={(e) => updateRow(row.id, { gross: e.target.value.replace(/\D/g, "") })}
-          />
-          <button
-            type="button"
-            className={styles.addMoneyBtn}
-            aria-label={t("client.addGross")}
-            title={t("client.addGross")}
-            onClick={() => setEntriesField("gross")}
-          >
-            +
-          </button>
-        </div>
+        <input
+          className={styles.input}
+          type="text"
+          inputMode="numeric"
+          value={row.gross}
+          placeholder="0"
+          autoComplete="chrome-off"
+          autoCorrect="off"
+          autoCapitalize="off"
+          spellCheck={false}
+          onChange={(e) => updateRow(row.id, { gross: e.target.value.replace(/\D/g, "") })}
+        />
       </td>
       <td>
-        <div className={styles.moneyField}>
-          <input
-            className={styles.input}
-            type="text"
-            inputMode="numeric"
-            value={row.net}
-            placeholder="0"
-            autoComplete="chrome-off"
-            autoCorrect="off"
-            autoCapitalize="off"
-            spellCheck={false}
-            onChange={(e) => updateRow(row.id, { net: e.target.value.replace(/\D/g, "") })}
-            onBlur={handleNetBlur}
-          />
-          <button
-            type="button"
-            className={styles.addMoneyBtn}
-            aria-label={t("client.addNet")}
-            title={t("client.addNet")}
-            onClick={() => setEntriesField("net")}
-          >
-            +
-          </button>
-        </div>
+        <input
+          className={styles.input}
+          type="text"
+          inputMode="numeric"
+          value={row.net}
+          placeholder="0"
+          autoComplete="chrome-off"
+          autoCorrect="off"
+          autoCapitalize="off"
+          spellCheck={false}
+          onChange={(e) => updateRow(row.id, { net: e.target.value.replace(/\D/g, "") })}
+          onBlur={handleNetBlur}
+        />
       </td>
       <td>
         <input
@@ -280,9 +254,6 @@ export function ClientRowItem({
         </div>
       </td>
     </tr>
-    {entriesField && (
-      <MoneyEntriesModal rowId={row.id} field={entriesField} onClose={() => setEntriesField(null)} />
-    )}
     <VisitPanelRows
       row={row}
       panelOpen={visitPanelOpen}

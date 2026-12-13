@@ -497,25 +497,6 @@
 .status_wrong + .visitIconSet {
   margin-left: 0;
 }
-/* Gross / Net on a client card: a button that opens the read-only entries. */
-.moneyBtn {
-  background: none;
-  border: none;
-  padding: 0;
-  margin: 0;
-  font: inherit;
-  color: inherit;
-  text-align: inherit;
-  cursor: pointer;
-  white-space: nowrap;
-  text-decoration: underline dotted rgba(var(--hi-rgb), 0.45);
-  text-underline-offset: 3px;
-}
-
-.moneyBtn:active {
-  opacity: 0.7;
-}
-
 .status_done { background: var(--success); }
 .status_fail { background: var(--danger); }
 .status_fixed { background: var(--accent); }

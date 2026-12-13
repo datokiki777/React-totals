@@ -1,4 +1,3 @@
-import { sanitizeRowEntries } from "./moneyEntries";
 import type { ClientRow, DoneStatus, Group, Period } from "../types/domain";
 import { ALL_STATUSES } from "./statuses";
 import { t } from "../../i18n";
@@ -144,13 +143,11 @@ export function validateBackupPayload(json: unknown): ValidationResult {
     ...p,
     carNumber: p.carNumber ?? null,
   }));
-  const normalizedRows = (clientRows as ClientRow[]).map((r) =>
-    sanitizeRowEntries({
-      ...r,
-      visitDate: r.visitDate ?? null,
-      visitDays: r.visitDays ?? null,
-    })
-  );
+  const normalizedRows = (clientRows as ClientRow[]).map((r) => ({
+    ...r,
+    visitDate: r.visitDate ?? null,
+    visitDays: r.visitDays ?? null,
+  }));
 
   return {
     ok: true,

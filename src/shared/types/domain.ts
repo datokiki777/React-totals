@@ -37,17 +37,6 @@ export interface Period {
   updatedAt: number;
 }
 
-/** One informational money entry (a single "+" add) behind a row's Gross or
- * Net. The row's `gross`/`net` text stays the ONLY number any calculation
- * reads; entries (and their dates) never feed into math. */
-export interface MoneyEntry {
-  id: string;
-  value: number;
-  /** ISO date (YYYY-MM-DD) or null. Purely informational — may fall outside the period. */
-  date: string | null;
-  comment: string;
-}
-
 export interface ClientRow {
   id: string;
   periodId: string;
@@ -65,9 +54,6 @@ export interface ClientRow {
    * buttons alongside visitDate. Purely informational, same as
    * visitDate. */
   visitDays: number | null;
-  /** Optional log of the "+" adds behind `gross` / `net` (older data has none). */
-  grossEntries?: MoneyEntry[];
-  netEntries?: MoneyEntry[];
   createdAt: number;
   updatedAt: number;
 }
