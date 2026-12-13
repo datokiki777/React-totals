@@ -18,7 +18,7 @@ import type { StatusCounts } from "../../shared/types/domain";
 import styles from "./ReviewSearch.module.css";
 import { STATUS_LABEL, COUNTED_STATUSES } from "../../shared/lib/statuses";
 import { useBackToClose } from "../../shared/hooks/useBackToClose";
-import { getLocale, useT } from "../../i18n";
+import { getLocale, useT, type TranslationKey } from "../../i18n";
 import { FixedLabel } from "../../i18n/FixedLabel";
 
 function Highlighted({ text, query }: { text: string; query: string }) {
@@ -85,7 +85,7 @@ function SearchResultCard({
           <Highlighted text={item.customer || t("common.client")} query={query} />
         </span>
         {item.status !== "none" && (
-          <span className={styles[`status_${item.status}`]}>{STATUS_LABEL[item.status]}</span>
+          <span className={styles[`status_${item.status}`]}><FixedLabel k={`status.${item.status}.icon` as TranslationKey} /></span>
         )}
       </div>
       <div className={styles.resultMeta}>

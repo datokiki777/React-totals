@@ -142,7 +142,10 @@
   font-size: var(--font-xs);
   font-weight: 700;
   border-radius: var(--radius-pill);
-  padding: 2px 9px;
+  box-sizing: border-box;
+  width: 6.6em;
+  text-align: center;
+  padding: 1px 6px;
   white-space: nowrap;
   color: var(--on-accent);
 }
@@ -352,4 +355,17 @@
 /* A zero stays visible (so all four are always there) but quiet. */
 .countZero {
   opacity: 0.35;
+}
+
+/* Computer screens: the phone-sized capsule would look tiny, so use the same
+   size as the Edit table's status buttons (English text still sets the size). */
+@media (min-width: 769px) {
+  .status_done,
+  .status_fail,
+  .status_fixed,
+  .status_wrong {
+    font-size: var(--font-sm);
+    width: 7.4em;
+    padding: 2px 8px;
+  }
 }

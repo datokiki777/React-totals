@@ -1,3 +1,4 @@
+import { sanitizeRowEntries } from "../../../shared/lib/moneyEntries";
 import type { StateCreator } from "zustand";
 import { t } from "../../../i18n";
 import { groupRepository } from "../../../db/repositories/groupRepository";
@@ -73,11 +74,11 @@ export const createLifecycleSlice: StateCreator<AppState, [], [], LifecycleSlice
           // consistently typed. Not written back to IndexedDB: there's
           // no actual stored value to correct, just a missing-key vs.
           // explicit-null distinction.
-          const normalized: ClientRow = {
+          const normalized: ClientRow = sanitizeRowEntries({
             ...row,
             visitDate: row.visitDate ?? null,
             visitDays: row.visitDays ?? null,
-          };
+          });
           const gross = roundMoneyString(normalized.gross);
           const net = roundMoneyString(normalized.net);
           if (gross === normalized.gross && net === normalized.net) return normalized;
@@ -149,7 +150,7 @@ export const createLifecycleSlice: StateCreator<AppState, [], [], LifecycleSlice
       set({
         groups: snapshot.groups,
         periods: snapshot.periods,
-        clientRows: snapshot.clientRows,
+        clientRows: snapshot.clientRows.map((r) => sanitizeRowEntries(r)),
         settings: snapshot.settings,
         dataUpdatedAt: snapshot.dataUpdatedAt,
         activeGroupId: firstActive,

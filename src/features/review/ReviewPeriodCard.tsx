@@ -2,7 +2,6 @@ import { useMemo, useRef, useState } from "react";
 import { computePeriodTotals, formatMoney } from "../../shared/lib/calc";
 import { parseMoney } from "../../shared/lib/money";
 import { formatPeriodDate, getPeriodPaidStatus, isPeriodCurrentToday } from "../../shared/lib/dates";
-import { STATUS_LABEL } from "../../shared/lib/statuses";
 import { looksLikeUrl } from "../../shared/lib/url";
 import { isVisitCurrentToday } from "../../shared/lib/visit";
 import { useOpenClientInEdit } from "../navigation/useOpenClientInEdit";
@@ -11,7 +10,9 @@ import type { ClientRow, Group, Period } from "../../shared/types/domain";
 import { YearChip } from "../../shared/ui/YearMarks";
 import styles from "./ReviewList.module.css";
 import { ChevronBadge } from "../../shared/ui/ChevronBadge";
-import { useT } from "../../i18n";
+import { useT, type TranslationKey } from "../../i18n";
+import { MoneyEntriesModal } from "../clients/MoneyEntriesModal";
+import type { MoneyField } from "../../shared/lib/moneyEntries";
 import { FixedLabel } from "../../i18n/FixedLabel";
 
 /** How long a press must be held before jumping to that client in Edit
@@ -42,6 +43,7 @@ export function ReviewPeriodCard({
   // Controlled <details>, so Android Back can fold the card (and its visit
   // modal, topmost first) instead of leaving the app.
   const [open, setOpen] = useState(false);
+  const [entriesModal, setEntriesModal] = useState<{ rowId: string; field: MoneyField } | null>(null);
   useBackToClose(open, () => setOpen(false));
   useBackToClose(visitModalRowId !== null, () => setVisitModalRowId(null));
 
@@ -131,7 +133,7 @@ export function ReviewPeriodCard({
               <div className={styles.clientNameRow}>
                 <span className={styles.clientName}>{row.customer.trim() || t("common.client")}</span>
                 {row.status !== "none" && (
-                  <span className={styles[`status_${row.status}`]}>{STATUS_LABEL[row.status]}</span>
+                  <span className={styles[`status_${row.status}`]}><FixedLabel k={`status.${row.status}.icon` as TranslationKey} /></span>
                 )}
                 <button
                   type="button"
@@ -171,12 +173,36 @@ export function ReviewPeriodCard({
               )}
             </div>
             <div className={styles.clientValues}>
-              <span>{t("money.gross")}: <b className="js-money">{formatMoney(parseMoney(row.gross) || 0)}</b></span>
-              <span>{t("money.net")}: <b className="js-money">{formatMoney(parseMoney(row.net) || 0)}</b></span>
+              {(["gross", "net"] as const).map((field) => (
+                <button
+                  key={field}
+                  type="button"
+                  className={styles.moneyBtn}
+                  aria-label={field === "gross" ? t("entries.view.gross") : t("entries.view.net")}
+                  title={field === "gross" ? t("entries.view.gross") : t("entries.view.net")}
+                  onPointerDown={(e) => e.stopPropagation()}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setEntriesModal({ rowId: row.id, field });
+                  }}
+                >
+                  {field === "gross" ? t("money.gross") : t("money.net")}:{" "}
+                  <b className="js-money">{formatMoney(parseMoney(row[field]) || 0)}</b>
+                </button>
+              ))}
             </div>
           </div>
         ))}
       </div>
+
+      {entriesModal && (
+        <MoneyEntriesModal
+          rowId={entriesModal.rowId}
+          field={entriesModal.field}
+          readOnly
+          onClose={() => setEntriesModal(null)}
+        />
+      )}
 
       {visitModalRow && (
         <div

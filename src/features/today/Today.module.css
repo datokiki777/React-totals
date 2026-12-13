@@ -187,10 +187,26 @@
   font-size: var(--font-xs);
   font-weight: 700;
   border-radius: var(--radius-pill);
-  padding: 1px 7px;
+  box-sizing: border-box;
+  width: 6.6em;
+  text-align: center;
+  padding: 1px 6px;
   color: var(--on-accent);
 }
 .status_done { background: var(--success); }
 .status_fail { background: var(--danger); }
 .status_fixed { background: var(--accent); }
 .status_wrong { background: var(--purple); }
+
+/* Computer screens: the phone-sized capsule would look tiny, so use the same
+   size as the Edit table's status buttons (English text still sets the size). */
+@media (min-width: 769px) {
+  .status_done,
+  .status_fail,
+  .status_fixed,
+  .status_wrong {
+    font-size: var(--font-sm);
+    width: 7.4em;
+    padding: 2px 8px;
+  }
+}

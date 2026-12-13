@@ -2,13 +2,12 @@ import { useMemo, useState } from "react";
 import { useAppStore } from "../../app/store";
 import { formatDateForRange, startOfDay } from "../../shared/lib/dates";
 import { getTodayEntries } from "../../shared/lib/today";
-import { STATUS_LABEL } from "../../shared/lib/statuses";
 import { looksLikeUrl } from "../../shared/lib/url";
 import { useBackToClose } from "../../shared/hooks/useBackToClose";
 import { useOpenClientInEdit } from "../navigation/useOpenClientInEdit";
 import { ChevronBadge } from "../../shared/ui/ChevronBadge";
 import styles from "./Today.module.css";
-import { intlTag, useT } from "../../i18n";
+import { intlTag, useT, type TranslationKey } from "../../i18n";
 import { FixedLabel } from "../../i18n/FixedLabel";
 
 const DAY_MS = 86_400_000;
@@ -75,7 +74,7 @@ export function TodayPanel({ onClose }: { onClose: () => void }) {
                 <div className={styles.nameRow}>
                   <span className={styles.name}>{row.customer.trim() || t("common.client")}</span>
                   {row.status !== "none" && (
-                    <span className={styles[`status_${row.status}`]}>{STATUS_LABEL[row.status]}</span>
+                    <span className={styles[`status_${row.status}`]}><FixedLabel k={`status.${row.status}.icon` as TranslationKey} /></span>
                   )}
                 </div>
                 <div className={styles.meta}>
