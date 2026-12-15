@@ -314,6 +314,13 @@
   }
 }
 
+/* Review + Active only: the floating "Today" button (bottom 76px, ~46px tall)
+   sits above the footer, so without extra room it covers the last card when
+   scrolled to the end. Declared after the media query so it wins on mobile. */
+.mainFabSpace {
+  padding-bottom: 88px;
+}
+
 .exitHint {
   position: fixed;
   left: 50%;

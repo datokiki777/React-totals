@@ -266,7 +266,13 @@ function App() {
         </div>
       </header>
 
-      <main className={styles.main}>
+      <main
+        className={
+          mode === "review" && workspace === "active"
+            ? `${styles.main} ${styles.mainFabSpace}`
+            : styles.main
+        }
+      >
         {mode === "settings" ? (
           <SettingsPanel />
         ) : (
